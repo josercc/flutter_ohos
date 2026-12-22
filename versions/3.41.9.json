@@ -6,6 +6,7 @@
   "deliveryId": "s184-mixin-bc-20261222",
   "artifactPath": "ohos-engine/78525a9665babf1ab638df2e82e6e027136aa5b8/ohos-arm64-release.zip",
   "proxyUrl": "https://engine.flutterpatch.cn/ohos-engine/78525a9665babf1ab638df2e82e6e027136aa5b8/ohos-arm64-release.zip",
-  "zipSha256": "",
-  "note": "zipSha256 filled after license_admin publish; install_engine.sh skips checksum if empty"
+  "zipSha256": "6fa6a129a9fe81b43adbcfb0e25046975c89076b7cb88a4d12c487022bdf30b7",
+  "zipSize": 25181866,
+  "note": "packed 2026-12-22 from ab_dyn; publish to COS + engine_artifacts before install works"
 }
