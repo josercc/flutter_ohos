@@ -1,69 +1,58 @@
-# FlutterPatch OHOS SDK meta（公开薄仓）
+# FlutterPatch 鸿蒙热更引擎
 
-本仓库**只含版本钉与安装脚本**，不含 Flutter / Engine 源码差分。
+给鸿蒙 Flutter 工程安装 **支持热更新的引擎**（覆盖 SDK 缓存里的 `libflutter` 等产物）。
 
-热更引擎实现在私有仓，**请勿**向用户分发或要求 clone：
+## 目前支持的 Flutter 版本
 
-- 私有源码：`github.com/josercc/flutterpatch_flutter_ohos`（内部编译用）
+| Flutter-OH 版本 | 热更状态 | 说明 |
+|-----------------|----------|------|
+| **3.41.9+ohos-1.0.4** | **可用** | 主线：纯 Dart / Flutter widget 业务改动可热更 |
+| 3.35.x | 迁移中 | 暂不可用 |
+| 3.44 / 3.27 / 3.22 | 未适配 | 暂不可用 |
 
-用户拿到的是：**社区公开 SDK** + **本仓安装脚本拉下来的二进制 zip**。
+**3.41.9 能力摘要（用户侧）**
 
-## 你需要什么
+- 可热更：纯 Dart 业务逻辑、路由、文案、状态、成员方法体等
+- 须发新安装包：ArkTS / C++ / 插件 native、资源 assets、权限、更换引擎版本
 
-| 项 | 说明 |
-|----|------|
-| 社区 Flutter-OH SDK | [CPF-Flutter/flutter_flutter](https://gitcode.com/CPF-Flutter/flutter_flutter) tag `3.41.9+ohos-1.0.4` |
-| 本仓 | pin + `scripts/install_engine.sh` |
-| 网络 | 能访问 `https://engine.flutterpatch.cn` |
+热更补丁（`hotfix.zip`）与引擎安装是两条线：先装本引擎打基础包，再按你们的热更流程下发补丁。
 
-## 安装热更引擎（覆盖 SDK cache）
+## 安装（约 3 步）
 
 ```bash
-# 1) 社区 SDK
+# 1. 社区 Flutter-OH SDK（与上表版本对齐）
 git clone https://gitcode.com/CPF-Flutter/flutter_flutter.git -b 3.41.9+ohos-1.0.4
 export FLUTTER_ROOT="$PWD/flutter_flutter"
 
-# 2) 本薄仓
+# 2. 本仓库
 git clone https://github.com/josercc/flutter_ohos.git
 cd flutter_ohos
 
-# 3) 下载并解压到 SDK cache
+# 3. 下载热更引擎并写入 SDK cache
 bash scripts/install_engine.sh --flutter-root="$FLUTTER_ROOT"
-# 可选：--version 3.41.9  （默认读 versions/ 下最新 pin）
 ```
 
-脚本会：
+完成后可直接用 `$FLUTTER_ROOT` 打包（`flutter build hap` 等）。
 
-1. 读 `versions/<ver>.json` 得到 `engine_rev` / `sha256`
-2. `GET https://engine.flutterpatch.cn/ohos-engine/<rev>/ohos-arm64-release.zip`
-3. 解压到 `$FLUTTER_ROOT/bin/cache/artifacts/engine/ohos-arm64-release/`
-4. 写入 `$FLUTTER_ROOT/bin/internal/engine.ohos.version`（与 pin 一致）
-
-## 环境变量（可选）
+## 验证是否装好
 
 ```bash
-export FLUTTER_STORAGE_BASE_URL=https://engine.flutterpatch.cn
-export FLUTTER_OHOS_STORAGE_BASE_URL=https://engine.flutterpatch.cn
-```
-
-`install_engine.sh` 默认已指向上述 CDN；若你们自建域名可传 `--proxy-base=https://…`。
-
-## 验证
-
-```bash
-test -f "$FLUTTER_ROOT/bin/cache/artifacts/engine/ohos-arm64-release/libflutter.so"
+test -f "$FLUTTER_ROOT/bin/cache/artifacts/engine/ohos-arm64-release/libflutter.so" && echo OK
 cat "$FLUTTER_ROOT/bin/internal/engine.ohos.version"
-# 应与 versions/*.json 的 engine_rev 一致
 ```
 
-然后用该 `$FLUTTER_ROOT` 正常 `flutter build hap` / 业务打包。热更补丁（`hotfix.zip`）仍走对象存储或 FlutterPatch 控制面，与引擎下载无关。
+## 可选参数
 
-## 版本文件
+```bash
+# 指定 pin（默认 3.41.9）
+bash scripts/install_engine.sh --flutter-root="$FLUTTER_ROOT" --version=3.41.9
 
-见 [`versions/3.41.9.json`](versions/3.41.9.json)。发布新引擎后由维护者更新该文件与 `bin/internal/engine.ohos.version`。
+# 覆盖已安装的引擎
+bash scripts/install_engine.sh --flutter-root="$FLUTTER_ROOT" --force
+```
 
-## 安全边界
+默认从 `https://engine.flutterpatch.cn` 下载；一般无需改环境变量。
 
-- 本仓：**公开**，无引擎实现源码
-- 引擎 zip：二进制，经 `engine.flutterpatch.cn` 分发
-- 私有 fork：仅编译机 / 内部权限
+## 版本钉
+
+具体引擎 revision 见 [`versions/3.41.9.json`](versions/3.41.9.json)。换引擎版本时更新该文件后，重新执行安装脚本即可。
