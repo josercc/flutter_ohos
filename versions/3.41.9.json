@@ -1,0 +1,11 @@
+{
+  "schema": "flutterpatch-ohos-sdk-meta/v1",
+  "flutterVersion": "3.41.9+ohos-1.0.4-hotfix",
+  "communityTag": "3.41.9+ohos-1.0.4",
+  "engineRev": "78525a9665babf1ab638df2e82e6e027136aa5b8",
+  "deliveryId": "s184-mixin-bc-20261222",
+  "artifactPath": "ohos-engine/78525a9665babf1ab638df2e82e6e027136aa5b8/ohos-arm64-release.zip",
+  "proxyUrl": "https://engine.flutterpatch.cn/ohos-engine/78525a9665babf1ab638df2e82e6e027136aa5b8/ohos-arm64-release.zip",
+  "zipSha256": "",
+  "note": "zipSha256 filled after license_admin publish; install_engine.sh skips checksum if empty"
+}
